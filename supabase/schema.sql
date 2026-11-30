@@ -72,5 +72,9 @@ create policy cd_correspondence_owner_all on public.cd_correspondence for all to
 grant usage on schema public to authenticated;
 grant select on public.cd_associations to authenticated;
 grant select,insert,update,delete on public.cd_members,public.cd_payments,public.cd_expenses,public.cd_meetings,public.cd_correspondence to authenticated;
+revoke all on function public.cd_my_association() from public, anon;
+revoke all on function public.cd_create_association(text,text) from public, anon;
+revoke all on function public.cd_is_owner(uuid) from public, anon;
 grant execute on function public.cd_my_association() to authenticated;
+grant execute on function public.cd_is_owner(uuid) to authenticated;
 grant execute on function public.cd_create_association(text,text) to authenticated;
