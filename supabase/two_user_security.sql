@@ -13,18 +13,26 @@ create table if not exists public.cd_authorized_users (
 alter table public.cd_authorized_users enable row level security;
 revoke all on public.cd_authorized_users from anon, authenticated;
 
--- Replace these two placeholder UUIDs privately in the SQL Editor before running.
--- testhustle@gmail.com is the developer; houstoncourt@gmail.com is the court admin.
-do $$
+-- Resolve the two approved accounts by email inside Supabase.
+-- No user UUIDs need to be copied into this file.
+do $
 declare
-  testhustle_id   uuid := '00000000-0000-0000-0000-000000000001';
-  houstoncourt_id uuid := '00000000-0000-0000-0000-000000000002';
+  testhustle_id   uuid;
+  houstoncourt_id uuid;
 begin
-  if not exists (select 1 from auth.users where id = testhustle_id) then
-    raise exception 'Replace testhustle_id with the exact Auth user UUID for testhustle@gmail.com.';
+  select id into testhustle_id
+  from auth.users
+  where lower(email) = lower('testhustle@gmail.com');
+
+  select id into houstoncourt_id
+  from auth.users
+  where lower(email) = lower('houstoncourt@gmail.com');
+
+  if testhustle_id is null then
+    raise exception 'Auth account testhustle@gmail.com was not found. Create/confirm this user first.';
   end if;
-  if not exists (select 1 from auth.users where id = houstoncourt_id) then
-    raise exception 'Replace houstoncourt_id with the exact Auth user UUID for houstoncourt@gmail.com.';
+  if houstoncourt_id is null then
+    raise exception 'Auth account houstoncourt@gmail.com was not found. Create/confirm this user first.';
   end if;
 
   insert into public.cd_authorized_users(user_id, display_name, access_role)
