@@ -67,7 +67,7 @@ begin
     set owner_id = testhustle_id
     where owner_id <> testhustle_id;
   end if;
-end $;
+end $$;
 
 -- Link the existing workspace to both authorised users.
 insert into public.cd_workspace_access(association_id, user_id)
