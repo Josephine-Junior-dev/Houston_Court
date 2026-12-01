@@ -45,6 +45,20 @@ create table if not exists public.cd_workspace_access (
 alter table public.cd_workspace_access enable row level security;
 revoke all on public.cd_workspace_access from anon, authenticated;
 
+-- If an existing workspace is present, it must belong to Josephine.
+do $
+begin
+  if exists (select 1 from public.cd_associations)
+     and not exists (
+       select 1
+       from public.cd_associations a
+       join public.cd_authorized_users u on u.user_id = a.owner_id
+       where u.access_role = 'developer'
+     ) then
+    raise exception 'Existing CourtDesk workspace is not owned by the authorised developer account. Stop here and ask for help so existing records are not orphaned.';
+  end if;
+end $;
+
 -- Link the existing workspace owned by Josephine to both authorised users.
 insert into public.cd_workspace_access(association_id, user_id)
 select a.id, allowed.user_id
@@ -142,6 +156,13 @@ drop policy if exists cd_payments_owner_all on public.cd_payments;
 drop policy if exists cd_expenses_owner_all on public.cd_expenses;
 drop policy if exists cd_meetings_owner_all on public.cd_meetings;
 drop policy if exists cd_correspondence_owner_all on public.cd_correspondence;
+
+drop policy if exists cd_association_two_user_select on public.cd_associations;
+drop policy if exists cd_members_two_user_all on public.cd_members;
+drop policy if exists cd_payments_two_user_all on public.cd_payments;
+drop policy if exists cd_expenses_two_user_all on public.cd_expenses;
+drop policy if exists cd_meetings_two_user_all on public.cd_meetings;
+drop policy if exists cd_correspondence_two_user_all on public.cd_correspondence;
 
 create policy cd_association_two_user_select
 on public.cd_associations for select to authenticated
