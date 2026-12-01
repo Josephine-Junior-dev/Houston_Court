@@ -14,23 +14,23 @@ alter table public.cd_authorized_users enable row level security;
 revoke all on public.cd_authorized_users from anon, authenticated;
 
 -- Replace these two placeholder UUIDs privately in the SQL Editor before running.
--- Josephine's and Kim's user IDs are shown in Supabase → Authentication → Users.
-do $$
+-- testhustle@gmail.com is the developer; houstoncourt@gmail.com is the court admin.
+do $
 declare
-  josephine_id uuid := '00000000-0000-0000-0000-000000000001';
-  kim_id       uuid := '00000000-0000-0000-0000-000000000002';
+  testhustle_id   uuid := '00000000-0000-0000-0000-000000000001';
+  houstoncourt_id uuid := '00000000-0000-0000-0000-000000000002';
 begin
-  if not exists (select 1 from auth.users where id = josephine_id) then
+  if not exists (select 1 from auth.users where id = testhustle_id) then
     raise exception 'Replace josephine_id with Josephine exact Auth user UUID before running this migration.';
   end if;
-  if not exists (select 1 from auth.users where id = kim_id) then
+  if not exists (select 1 from auth.users where id = houstoncourt_id) then
     raise exception 'Replace kim_id with Kim exact Auth user UUID before running this migration.';
   end if;
 
   insert into public.cd_authorized_users(user_id, display_name, access_role)
   values
-    (josephine_id, 'Josephine', 'developer'),
-    (kim_id, 'Kim', 'court_admin')
+    (testhustle_id, 'TestHustle', 'developer'),
+    (houstoncourt_id, 'Houston Court', 'court_admin')
   on conflict (user_id) do update
   set display_name = excluded.display_name,
       access_role = excluded.access_role;
@@ -45,19 +45,29 @@ create table if not exists public.cd_workspace_access (
 alter table public.cd_workspace_access enable row level security;
 revoke all on public.cd_workspace_access from anon, authenticated;
 
--- If an existing workspace is present, it must belong to Josephine.
-do $$
+-- Preserve the existing workspace and its records.
+-- CourtDesk has one workspace in this schema. If its owner was the previous
+-- account, transfer the owner_id to the new developer account before applying RLS.
+do $
+declare
+  testhustle_id uuid;
+  workspace_count integer;
 begin
-  if exists (select 1 from public.cd_associations)
-     and not exists (
-       select 1
-       from public.cd_associations a
-       join public.cd_authorized_users u on u.user_id = a.owner_id
-       where u.access_role = 'developer'
-     ) then
-    raise exception 'Existing CourtDesk workspace is not owned by the authorised developer account. Stop here and ask for help so existing records are not orphaned.';
+  select user_id into testhustle_id
+  from public.cd_authorized_users
+  where access_role = 'developer';
+
+  select count(*) into workspace_count from public.cd_associations;
+  if workspace_count > 1 then
+    raise exception 'More than one CourtDesk workspace exists. Stop and review before migrating ownership.';
   end if;
-end $$;
+
+  if workspace_count = 1 then
+    update public.cd_associations
+    set owner_id = testhustle_id
+    where owner_id <> testhustle_id;
+  end if;
+end $;
 
 -- Link the existing workspace owned by Josephine to both authorised users.
 insert into public.cd_workspace_access(association_id, user_id)
