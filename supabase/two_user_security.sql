@@ -15,7 +15,7 @@ revoke all on public.cd_authorized_users from anon, authenticated;
 
 -- Resolve the two approved accounts by email inside Supabase.
 -- No user UUIDs need to be copied into this file.
-do $
+do $$
 declare
   testhustle_id   uuid;
   houstoncourt_id uuid;
