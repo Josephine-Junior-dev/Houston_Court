@@ -15,7 +15,7 @@ revoke all on public.cd_authorized_users from anon, authenticated;
 
 -- Replace these two placeholder UUIDs privately in the SQL Editor before running.
 -- Josephine's and Kim's user IDs are shown in Supabase → Authentication → Users.
-do $
+do $$
 declare
   josephine_id uuid := '00000000-0000-0000-0000-000000000001';
   kim_id       uuid := '00000000-0000-0000-0000-000000000002';
@@ -34,7 +34,7 @@ begin
   on conflict (user_id) do update
   set display_name = excluded.display_name,
       access_role = excluded.access_role;
-end $;
+end $$;
 
 create table if not exists public.cd_workspace_access (
   association_id uuid not null references public.cd_associations(id) on delete cascade,
@@ -46,7 +46,7 @@ alter table public.cd_workspace_access enable row level security;
 revoke all on public.cd_workspace_access from anon, authenticated;
 
 -- If an existing workspace is present, it must belong to Josephine.
-do $
+do $$
 begin
   if exists (select 1 from public.cd_associations)
      and not exists (
@@ -57,7 +57,7 @@ begin
      ) then
     raise exception 'Existing CourtDesk workspace is not owned by the authorised developer account. Stop here and ask for help so existing records are not orphaned.';
   end if;
-end $;
+end $$;
 
 -- Link the existing workspace owned by Josephine to both authorised users.
 insert into public.cd_workspace_access(association_id, user_id)
