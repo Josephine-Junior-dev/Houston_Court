@@ -164,6 +164,26 @@ drop policy if exists cd_expenses_two_user_all on public.cd_expenses;
 drop policy if exists cd_meetings_two_user_all on public.cd_meetings;
 drop policy if exists cd_correspondence_two_user_all on public.cd_correspondence;
 
+-- Remove any older or accidental permissive policies on CourtDesk tables.
+-- PostgreSQL combines permissive policies with OR, so leaving an old broad policy
+-- could accidentally grant access beyond the two-user allowlist.
+do $
+declare p record;
+begin
+  for p in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in (
+        'cd_associations','cd_members','cd_payments',
+        'cd_expenses','cd_meetings','cd_correspondence'
+      )
+  loop
+    execute format('drop policy if exists %I on %I.%I',
+      p.policyname, p.schemaname, p.tablename);
+  end loop;
+end $;
+
 create policy cd_association_two_user_select
 on public.cd_associations for select to authenticated
 using (public.cd_is_owner(id));
