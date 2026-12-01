@@ -15,16 +15,16 @@ revoke all on public.cd_authorized_users from anon, authenticated;
 
 -- Replace these two placeholder UUIDs privately in the SQL Editor before running.
 -- testhustle@gmail.com is the developer; houstoncourt@gmail.com is the court admin.
-do $
+do $$
 declare
   testhustle_id   uuid := '00000000-0000-0000-0000-000000000001';
   houstoncourt_id uuid := '00000000-0000-0000-0000-000000000002';
 begin
   if not exists (select 1 from auth.users where id = testhustle_id) then
-    raise exception 'Replace josephine_id with Josephine exact Auth user UUID before running this migration.';
+    raise exception 'Replace testhustle_id with the exact Auth user UUID for testhustle@gmail.com.';
   end if;
   if not exists (select 1 from auth.users where id = houstoncourt_id) then
-    raise exception 'Replace kim_id with Kim exact Auth user UUID before running this migration.';
+    raise exception 'Replace houstoncourt_id with the exact Auth user UUID for houstoncourt@gmail.com.';
   end if;
 
   insert into public.cd_authorized_users(user_id, display_name, access_role)
@@ -48,7 +48,7 @@ revoke all on public.cd_workspace_access from anon, authenticated;
 -- Preserve the existing workspace and its records.
 -- CourtDesk has one workspace in this schema. If its owner was the previous
 -- account, transfer the owner_id to the new developer account before applying RLS.
-do $
+do $$
 declare
   testhustle_id uuid;
   workspace_count integer;
@@ -69,7 +69,7 @@ begin
   end if;
 end $;
 
--- Link the existing workspace owned by Josephine to both authorised users.
+-- Link the existing workspace to both authorised users.
 insert into public.cd_workspace_access(association_id, user_id)
 select a.id, allowed.user_id
 from public.cd_associations a
