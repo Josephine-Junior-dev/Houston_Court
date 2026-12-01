@@ -213,6 +213,21 @@ on public.cd_correspondence for all to authenticated
 using (public.cd_is_owner(association_id))
 with check (public.cd_is_owner(association_id));
 
+-- Reassert RLS and least-privilege table grants for the CourtDesk tables.
+alter table public.cd_associations enable row level security;
+alter table public.cd_members enable row level security;
+alter table public.cd_payments enable row level security;
+alter table public.cd_expenses enable row level security;
+alter table public.cd_meetings enable row level security;
+alter table public.cd_correspondence enable row level security;
+
+revoke all on public.cd_associations, public.cd_members, public.cd_payments,
+  public.cd_expenses, public.cd_meetings, public.cd_correspondence from anon;
+grant usage on schema public to authenticated;
+grant select on public.cd_associations to authenticated;
+grant select, insert, update, delete on public.cd_members, public.cd_payments,
+  public.cd_expenses, public.cd_meetings, public.cd_correspondence to authenticated;
+
 revoke all on function public.cd_is_authorized_user() from public, anon;
 revoke all on function public.cd_my_association() from public, anon;
 revoke all on function public.cd_create_association(text,text) from public, anon;
