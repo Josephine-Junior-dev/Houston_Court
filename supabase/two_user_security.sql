@@ -167,7 +167,7 @@ drop policy if exists cd_correspondence_two_user_all on public.cd_correspondence
 -- Remove any older or accidental permissive policies on CourtDesk tables.
 -- PostgreSQL combines permissive policies with OR, so leaving an old broad policy
 -- could accidentally grant access beyond the two-user allowlist.
-do $
+do $$
 declare p record;
 begin
   for p in
@@ -182,7 +182,7 @@ begin
     execute format('drop policy if exists %I on %I.%I',
       p.policyname, p.schemaname, p.tablename);
   end loop;
-end $;
+end $$;
 
 create policy cd_association_two_user_select
 on public.cd_associations for select to authenticated
