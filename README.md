@@ -12,14 +12,15 @@ A mobile-first records and finance workspace for Houston Court, Mulinge Scheme.
 
 ## Setup
 1. Open the existing Garage Operations Supabase project.
-2. In SQL Editor, run all of `supabase/schema.sql`.
-3. Open `config.js` and paste the existing project's **public anon/publishable key**. Keep the URL already set to the Garage project.
-4. Never paste a `service_role` or secret key into `config.js`.
-5. Publish the repository with GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)).
-6. Open the Pages URL, create the secretary login and set up the Houston Court workspace.
+2. Run `supabase/schema.sql` if the CourtDesk tables have not already been created.
+3. Run `supabase/two_user_security.sql` to allow only Josephine (`mueninzioka2026@gmail.com`) and Kim (`houstoncourt@gmail.com`) and share the existing workspace.
+4. In Supabase → Authentication → Settings, turn OFF **Allow new users to sign up**.
+5. Keep the existing public anon/publishable key in `config.js`. Never put a `service_role` or secret key in browser files.
+6. Publish the repository with GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)).
+7. Both authorised users sign in with their existing email and password.
 
 ## Security
-Tables use association ownership and RLS. The first account creating an association becomes its owner. Do not share the account password. Use a public anon/publishable key only; database access is controlled by RLS.
+The two-user migration adds a database allowlist and workspace access map. RLS permits only Josephine and Kim to read or change Houston Court records. The frontend is sign-in-only; also disable **Allow new users to sign up** in Supabase Auth settings. National ID is masked in member lists and entered as a password-type field; phone numbers are masked in lists and statements. Do not put private member data or service-role keys in GitHub. The Supabase project owner can still access database contents through the dashboard/SQL Editor, so this is application-level access control, not protection from the project owner.
 
 ## Current scope
 This initial release includes the core secretary workflows. Advanced minutes approval, private document uploads, detailed legal/welfare case files, export packs and role delegation are planned follow-on modules.
