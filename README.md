@@ -13,7 +13,7 @@ A mobile-first records and finance workspace for Houston Court, Mulinge Scheme.
 ## Setup
 1. Open the existing Garage Operations Supabase project.
 2. Run `supabase/schema.sql` if the CourtDesk tables have not already been created.
-3. Run `supabase/two_user_security.sql` to allow only Josephine (`mueninzioka2026@gmail.com`) and Kim (`houstoncourt@gmail.com`) and share the existing workspace.
+3. Run `supabase/two_user_security.sql` to allow only Josephine and Kim and share the existing workspace.
 4. In Supabase → Authentication → Settings, turn OFF **Allow new users to sign up**.
 5. Keep the existing public anon/publishable key in `config.js`. Never put a `service_role` or secret key in browser files.
 6. Publish the repository with GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)).
