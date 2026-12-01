@@ -13,32 +13,28 @@ create table if not exists public.cd_authorized_users (
 alter table public.cd_authorized_users enable row level security;
 revoke all on public.cd_authorized_users from anon, authenticated;
 
-insert into public.cd_authorized_users(user_id, display_name, access_role)
-select id,
-       case lower(email)
-         when 'mueninzioka2026@gmail.com' then 'Josephine'
-         when 'houstoncourt@gmail.com' then 'Kim'
-       end,
-       case lower(email)
-         when 'mueninzioka2026@gmail.com' then 'developer'
-         when 'houstoncourt@gmail.com' then 'court_admin'
-       end
-from auth.users
-where lower(email) in ('mueninzioka2026@gmail.com','houstoncourt@gmail.com')
-on conflict (user_id) do update
-set display_name = excluded.display_name,
-    access_role = excluded.access_role;
-
-do $$
+-- Replace these two placeholder UUIDs privately in the SQL Editor before running.
+-- Josephine's and Kim's user IDs are shown in Supabase → Authentication → Users.
+do $
+declare
+  josephine_id uuid := '00000000-0000-0000-0000-000000000001';
+  kim_id       uuid := '00000000-0000-0000-0000-000000000002';
 begin
-  if (select count(*) from public.cd_authorized_users
-      where user_id in (
-        select id from auth.users
-        where lower(email) in ('mueninzioka2026@gmail.com','houstoncourt@gmail.com')
-      )) <> 2 then
-    raise exception 'CourtDesk setup stopped: both Josephine (mueninzioka2026@gmail.com) and Kim (houstoncourt@gmail.com) must already exist in Supabase Authentication → Users.';
+  if not exists (select 1 from auth.users where id = josephine_id) then
+    raise exception 'Replace josephine_id with Josephine exact Auth user UUID before running this migration.';
   end if;
-end $$;
+  if not exists (select 1 from auth.users where id = kim_id) then
+    raise exception 'Replace kim_id with Kim exact Auth user UUID before running this migration.';
+  end if;
+
+  insert into public.cd_authorized_users(user_id, display_name, access_role)
+  values
+    (josephine_id, 'Josephine', 'developer'),
+    (kim_id, 'Kim', 'court_admin')
+  on conflict (user_id) do update
+  set display_name = excluded.display_name,
+      access_role = excluded.access_role;
+end $;
 
 create table if not exists public.cd_workspace_access (
   association_id uuid not null references public.cd_associations(id) on delete cascade,
